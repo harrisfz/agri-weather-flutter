@@ -3,6 +3,7 @@ lib/firebase_options.dart
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 macos/Runner/GoogleService-Info.plist
+web/firebase-messaging-sw.js
 firebase.json
 .firebaserc
 .env
@@ -12,7 +13,8 @@ firebase.json
 # ---- Platform folders: created on each laptop by "flutter create ." ----
 /android/
 /ios/
-/web/
+/web/*
+!/web/firebase-messaging-sw.example.js
 /windows/
 /macos/
 /linux/

@@ -46,8 +46,6 @@ class DefaultFirebaseOptions {
     projectId: 'YOUR_PROJECT_ID',
     authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
     storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
-    // Starts with "G-". Only there if Google Analytics is on for the project.
-    measurementId: 'YOUR_MEASUREMENT_ID',
   );
 
   // Values from Firebase console > Project settings > Your apps > Android app.

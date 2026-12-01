@@ -7,8 +7,8 @@ A small Flutter app for the workshop **"AI, APIs & Flutter for Agriculture"**.
    disease risk, and whether it is a good day to sun-dry grain.
 3. With **Firebase**, each person signs in and keeps a private
    **farm diary**: short field notes saved together with the weather.
-4. **Firebase Analytics** counts how the app is used (sign-ups, regions
-   chosen, notes saved) and shows it as charts in the Firebase console.
+4. **Farm alerts**: push notifications sent from the Firebase console,
+   such as "Heavy rain expected tomorrow in Karawang".
 
 The weather needs **no account and no API key**. Firebase is optional: without
 it the app still runs and shows the weather and advice.
@@ -54,7 +54,7 @@ the **Spark plan** (no credit card):
 
 - **Authentication**: email + password sign-in
 - **Cloud Firestore**: an online database
-- **Google Analytics for Firebase**: usage charts (free with no limit on events)
+- **Cloud Messaging (FCM)**: push notifications, sent by hand from the console
 
 ### A. Create the Firebase project (once, in the browser, about 10 minutes)
 
@@ -62,9 +62,7 @@ Usually the lecturer does this once for the class. You can also make your own
 at home with any Google account.
 
 1. Go to <https://console.firebase.google.com> → **Create a project**.
-   Leave **Google Analytics on** and pick or create a free Analytics account.
-   (Forgot? Turn it on later in **Project settings → Integrations →
-   Google Analytics**.) Never click *Upgrade*: stay on Spark.
+   Google Analytics is not needed. Never click *Upgrade*: stay on Spark.
 2. **Build → Authentication → Get started → Sign-in method** → enable
    **Email/Password** → Save.
 3. **Build → Firestore Database → Create database** → location
@@ -80,7 +78,7 @@ at home with any Google account.
 In the Firebase console: **Project settings (gear) → General → Your apps →
 add a Web app (`</>`)**. Firebase shows a `firebaseConfig` block. Copy its
 values into the **web** block of `lib/firebase_options.dart`, replacing every
-`YOUR_...` (`measurementId` starts with `G-`). Restart the app (press **R**).
+`YOUR_...`. Restart the app (press **R**).
 
 **Option 2 — let the FlutterFire CLI write the file.**
 Install Node.js, then:
@@ -95,29 +93,49 @@ flutterfire configure
 Pick your project and tick **web** and **android**. It overwrites
 `lib/firebase_options.dart` with the real settings.
 
+**For alerts in Chrome**, also copy the service worker template and fill in
+the same web values:
+
+```
+cp web/firebase-messaging-sw.example.js web/firebase-messaging-sw.js
+```
+
+(Windows: `copy web\firebase-messaging-sw.example.js web\firebase-messaging-sw.js`.
+Run `flutter create .` before this, so the `web` folder exists.)
+
 Then run the app: you see a sign-in screen. Create an account (any email works
 for practice), write a field note, and watch it appear under
 **Firestore → Data → users → (your id) → field_notes** in the console.
 
-### C. See the analytics
+### C. Send a farm alert (push notification)
 
-The app sends four events: `sign_up`, `login`, `location_chosen` and
-`note_saved`. It never sends emails, names or note text.
+1. In the app, press **Turn on farm alerts** and allow notifications.
+   The card shows this device's **token**. Press **Copy token**.
+2. In the Firebase console, open **Run → Messaging → Create your first
+   campaign → Firebase Notification messages**.
+3. Write a title and text, e.g. *"Heavy rain tomorrow"* /
+   *"Karawang: 40 mm expected. Delay spraying and fertilising."*
+4. **To one device, instantly:** click **Send test message**, paste the
+   token, click **Test**.
+   **To everyone:** click **Next**, choose your **Web app** as the target,
+   then **Review → Publish**. Campaigns can take a few minutes to arrive.
 
-- **Analytics → Realtime** shows users and events from the last 30 minutes.
-  New events usually appear within a minute or two.
-- **Analytics → Events** and the dashboard fill in later: allow up to
-  24 hours. For a live class demo, use Realtime.
-- To watch every single event as it happens, install the
-  *Google Analytics Debugger* Chrome extension, switch it on, reload the
-  app, and open **Analytics → DebugView**.
+If the app is open, the alert appears at the bottom of the screen. If the tab
+is hidden or closed (Chrome still running), the computer shows a normal
+notification. On Android the same button works; Android 13 and newer ask for
+permission first.
+
+Alerts sent from the console are free. Sending them automatically (for example
+"every morning when rain is forecast") needs your own server or Cloud
+Functions, and Cloud Functions require the paid Blaze plan.
 
 ### Keep your settings out of GitHub
 
-`lib/firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist`,
-`firebase.json` and `.env` files are in [`.gitignore`](.gitignore), so git
-never uploads them. Only the template (`firebase_options.example.dart`) is in
-the repository.
+`lib/firebase_options.dart`, `web/firebase-messaging-sw.js`,
+`google-services.json`, `GoogleService-Info.plist`, `firebase.json` and `.env`
+files are in [`.gitignore`](.gitignore), so git never uploads them. Only the
+templates (`firebase_options.example.dart` and
+`firebase-messaging-sw.example.js`) are in the repository.
 
 The Firebase web settings identify a project rather than unlock it: the
 **security rules** are what protect the data. Keeping them private is still
@@ -135,7 +153,9 @@ Never put them in slides, screenshots, chat groups or public code.
 | `lib/services/weather_service.dart` | **Calls the weather API** | The waiter |
 | `lib/services/auth_service.dart` | Signs in and out with Firebase | The membership desk |
 | `lib/services/notes_service.dart` | Saves and reads notes in Firestore | The filing clerk |
-| `lib/services/analytics_service.dart` | Counts sign-ups, regions and notes | The tally sheet |
+| `lib/services/push_service.dart` | Asks permission and receives alerts | The village loudspeaker |
+| `lib/screens/alerts_card.dart` | The "Turn on farm alerts" card | The loudspeaker switch |
+| `web/firebase-messaging-sw.example.js` | Template: shows alerts when the tab is closed | The night watchman |
 | `lib/models/weather.dart` | Turns the API's JSON into tidy data | Sorting the harvest |
 | `lib/models/field_note.dart` | One diary note, to and from Firestore | A labelled index card |
 | `lib/models/farm_location.dart` | The list of farming regions | The address book |
@@ -163,7 +183,7 @@ https://api.open-meteo.com/v1/forecast?latitude=-6.32&longitude=107.34&current=t
 7. **Firebase, easy** — in `notes_service.dart`, change `limit(20)` to `limit(5)`. Write six notes. What happens?
 8. **Firebase, medium** — in `field_notes_section.dart`, show the temperature and rain chance saved with each note (look for `TRY IT`).
 9. **Firebase, think** — sign out, make a second account, and look in the Firestore console. Why can't the second account see the first account's notes? Find the answer in `firestore.rules`.
-10. **Analytics** — in `analytics_service.dart`, add a `refresh_pressed` event and call it from the refresh button in `home_screen.dart`. Press refresh a few times and find your event in **Analytics → Realtime**.
+10. **Alerts** — in `push_service.dart`, change the 🔔 to 🌧️ and the 10 seconds to 30. Ask a classmate to send your token a test alert from the console.
 
 Run the tests with `flutter test`.
 

@@ -15,11 +15,11 @@ dependencies:
   # Firebase: "firebase_core" connects the app to our Firebase project,
   # "firebase_auth" handles sign-in, "cloud_firestore" is the online
   # database where each user's field notes are saved, and
-  # "firebase_analytics" counts how the app is used.
+  # "firebase_messaging" receives push notifications (farm alerts).
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
   cloud_firestore: ^7.2.0
-  firebase_analytics: ^13.1.0
+  firebase_messaging: ^17.1.0
 
 dev_dependencies:
   flutter_test:

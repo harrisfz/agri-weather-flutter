@@ -15,7 +15,6 @@ import 'package:flutter/material.dart';
 import '../models/farm_location.dart';
 import '../models/field_note.dart';
 import '../models/weather.dart';
-import '../services/analytics_service.dart';
 import '../services/notes_service.dart';
 
 class FieldNotesSection extends StatefulWidget {
@@ -57,7 +56,6 @@ class _FieldNotesSectionState extends State<FieldNotesSection> {
 
     try {
       await _service.addNote(widget.userId, note);
-      AnalyticsService.noteSaved(note.location);
       messenger.showSnackBar(const SnackBar(content: Text('Note saved.')));
     } catch (error) {
       messenger.showSnackBar(

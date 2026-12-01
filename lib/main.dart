@@ -2,7 +2,7 @@
 // main.dart  -  THE FRONT DOOR OF THE APP
 //
 // Every Flutter app starts here. This file does three things:
-//   1. Connects to Firebase (sign-in and our online database).
+//   1. Connects to Firebase (sign-in, our online database and alerts).
 //   2. Starts the app.
 //   3. Shows the sign-in screen or the home screen, depending on
 //      whether someone is signed in.
@@ -16,6 +16,10 @@ import 'firebase_options.dart';
 import 'screens/home_screen.dart';
 import 'screens/sign_in_screen.dart';
 import 'services/auth_service.dart';
+import 'services/push_service.dart';
+
+// Lets us show a message at the bottom of ANY screen, e.g. a farm alert.
+final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
 // main() is the very first thing that runs when the app opens.
 // It is "async" because connecting to Firebase takes a moment.
@@ -30,6 +34,8 @@ Future<void> main() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     firebaseReady = true;
+    // Show farm alerts that arrive while the app is open.
+    PushService.showAlertsWhileOpen(messengerKey);
   } catch (error) {
     debugPrint('Firebase is not available: $error');
   }
@@ -47,6 +53,7 @@ class FarmWeatherApp extends StatelessWidget {
     return MaterialApp(
       title: 'Farm Weather',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: messengerKey,
       theme: ThemeData(
         // One "seed" colour - Flutter builds a full matching palette from it.
         // TRY IT: change Colors.green to Colors.brown or Colors.teal.

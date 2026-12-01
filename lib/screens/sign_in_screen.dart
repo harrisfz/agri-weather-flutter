@@ -9,7 +9,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import '../services/analytics_service.dart';
 import '../services/auth_service.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -46,10 +45,8 @@ class _SignInScreenState extends State<SignInScreen> {
     try {
       if (_isNewAccount) {
         await _auth.register(email, password);
-        AnalyticsService.signUp();
       } else {
         await _auth.signIn(email, password);
-        AnalyticsService.signIn();
       }
       // Nothing else to do: main.dart notices the sign-in and shows
       // the home screen by itself.

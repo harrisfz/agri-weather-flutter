@@ -8,7 +8,7 @@
 // This screen has three possible looks:
 //   - LOADING: a spinner while we wait for the API
 //   - ERROR:   a friendly message and a "Try again" button
-//   - DATA:    the weather, the farming advice and your field notes
+//   - DATA:    the weather, the advice, farm alerts and your field notes
 // ---------------------------------------------------------------------------
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -17,9 +17,9 @@ import 'package:flutter/material.dart';
 import '../logic/farm_advice.dart';
 import '../models/farm_location.dart';
 import '../models/weather.dart';
-import '../services/analytics_service.dart';
 import '../services/auth_service.dart';
 import '../services/weather_service.dart';
+import 'alerts_card.dart';
 import 'field_notes_section.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -48,10 +48,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Called when the user picks another location or taps refresh.
   void _reload([FarmLocation? newLocation]) {
-    // Count which regions people look at (only when Firebase is on).
-    if (newLocation != null && widget.user != null) {
-      AnalyticsService.locationChosen(newLocation.name);
-    }
     // setState tells Flutter: "something changed, redraw the screen".
     setState(() {
       _location = newLocation ?? _location;
@@ -134,13 +130,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         // Your own notes from Firebase, or a short message
                         // when Firebase has not been set up yet.
-                        if (widget.user != null)
+                        if (widget.user != null) ...[
+                          const AlertsCard(),
+                          const SizedBox(height: 24),
                           FieldNotesSection(
                             userId: widget.user!.uid,
                             location: _location,
                             weather: weather,
-                          )
-                        else
+                          ),
+                        ] else
                           const _FirebaseNotReady(),
                         const SizedBox(height: 16),
                         Text(
@@ -382,7 +380,7 @@ class _FirebaseNotReady extends StatelessWidget {
     return const Card(
       child: ListTile(
         leading: Icon(Icons.cloud_off),
-        title: Text('Field notes are switched off'),
+        title: Text('Field notes and alerts are switched off'),
         subtitle: Text(
           'Firebase is not set up yet. See the README to connect it.',
         ),
