@@ -8,7 +8,8 @@
 // This screen has three possible looks:
 //   - LOADING: a spinner while we wait for the API
 //   - ERROR:   a friendly message and a "Try again" button
-//   - DATA:    the weather, the advice, farm alerts and your field notes
+//   - DATA:    the weather, the advice, farm alerts, pest reports from
+//              your region and your field notes
 // ---------------------------------------------------------------------------
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -21,6 +22,7 @@ import '../services/auth_service.dart';
 import '../services/weather_service.dart';
 import 'alerts_card.dart';
 import 'field_notes_section.dart';
+import 'pest_reports_section.dart';
 
 class HomeScreen extends StatefulWidget {
   // The signed-in person, or null when Firebase is not set up yet.
@@ -132,6 +134,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         // when Firebase has not been set up yet.
                         if (widget.user != null) ...[
                           const AlertsCard(),
+                          const SizedBox(height: 24),
+                          PestReportsSection(
+                            // A new key per region: start listening afresh.
+                            key: ValueKey('pests-${_location.name}'),
+                            userId: widget.user!.uid,
+                            location: _location,
+                          ),
                           const SizedBox(height: 24),
                           FieldNotesSection(
                             userId: widget.user!.uid,

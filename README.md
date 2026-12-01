@@ -9,6 +9,9 @@ A small Flutter app for the workshop **"AI, APIs & Flutter for Agriculture"**.
    **farm diary**: short field notes saved together with the weather.
 4. **Farm alerts**: push notifications sent from the Firebase console,
    such as "Heavy rain expected tomorrow in Karawang".
+5. **Shared pest reports**: report a pest you see, and everyone signed in
+   sees a live list for their region, with a pop-up when a neighbour
+   reports something new.
 
 🎬 **[Videos to explore](VIDEOS.md)**: short videos on AI in farming, APIs,
 Flutter and Firebase, picked to go with the lecture.
@@ -73,7 +76,9 @@ at home with any Google account.
 4. In Firestore's **Rules** tab, paste the contents of
    [`firestore.rules`](firestore.rules) and click **Publish**.
    These rules give every signed-in user a private folder
-   (`users/<user id>/...`), so a whole class can share one project safely.
+   (`users/<user id>/...`) for field notes, and one shared `pest_reports`
+   collection that everyone signed in can read, where only the author can
+   change or delete a report. So a whole class can share one project safely.
 
 ### B. Put the settings into the app (choose one)
 
@@ -110,7 +115,23 @@ Then run the app: you see a sign-in screen. Create an account (any email works
 for practice), write a field note, and watch it appear under
 **Firestore → Data → users → (your id) → field_notes** in the console.
 
-### C. Send a farm alert (push notification)
+### C. Try the shared pest reports
+
+1. Open the app on two laptops (or in Chrome and a second Chrome window)
+   and sign in with **two different accounts**. Pick the same region.
+2. On one, press **Report a pest**, choose e.g. *Brown planthopper*, and send.
+3. On the other, the report appears in **Pest reports near ...** by itself,
+   with a red pop-up at the bottom of the screen.
+4. Only the author sees the delete button on a report. Look at
+   `firestore.rules` to see why the other account could not delete it even
+   if it tried.
+
+The pop-up only reaches people who have the app open. A push notification to
+everyone in the region, even when their app is closed, needs a small program
+on a server (Cloud Functions) that reacts to each new report. Cloud Functions
+need the paid Blaze plan, so the sample leaves it out.
+
+### D. Send a farm alert (push notification)
 
 1. In the app, press **Turn on farm alerts** and allow notifications.
    The card shows this device's **token**. Press **Copy token**.
@@ -156,6 +177,10 @@ Never put them in slides, screenshots, chat groups or public code.
 | `lib/services/weather_service.dart` | **Calls the weather API** | The waiter |
 | `lib/services/auth_service.dart` | Signs in and out with Firebase | The membership desk |
 | `lib/services/notes_service.dart` | Saves and reads notes in Firestore | The filing clerk |
+| `lib/services/pest_service.dart` | Shares pest reports in Firestore | The village notice board |
+| `lib/screens/pest_reports_section.dart` | Report a pest, see your region live | The notice board on screen |
+| `lib/models/pest_report.dart` | One pest sighting | A pinned notice |
+| `lib/logic/pest_alerts.dart` | Decides which reports get a pop-up | The neighbour who shouts "look!" |
 | `lib/services/push_service.dart` | Asks permission and receives alerts | The village loudspeaker |
 | `lib/screens/alerts_card.dart` | The "Turn on farm alerts" card | The loudspeaker switch |
 | `web/firebase-messaging-sw.example.js` | Template: shows alerts when the tab is closed | The night watchman |
@@ -187,6 +212,41 @@ https://api.open-meteo.com/v1/forecast?latitude=-6.32&longitude=107.34&current=t
 8. **Firebase, medium** — in `field_notes_section.dart`, show the temperature and rain chance saved with each note (look for `TRY IT`).
 9. **Firebase, think** — sign out, make a second account, and look in the Firestore console. Why can't the second account see the first account's notes? Find the answer in `firestore.rules`.
 10. **Alerts** — in `push_service.dart`, change the 🔔 to 🌧️ and the 10 seconds to 30. Ask a classmate to send your token a test alert from the console.
+11. **Pests, easy** — in `pest_report.dart`, add a pest from your own region to `commonPests`.
+12. **Pests, medium** — the rules already let authors edit their reports. Add an edit button next to the delete button in `pest_reports_section.dart`.
+
+## Latihan lanjutan (more exercises)
+
+Bigger ideas for a project or a follow-up session. Each uses the same recipe:
+data from an API or Firestore, your agriculture rules, and a Flutter screen.
+
+1. **Planting calendar from the forecast.** Ask Open-Meteo for 7 days
+   (`forecast_days=7`) and mark the best days to plant, transplant or
+   fertilise, using your own rules (for example: no heavy rain for 2 days
+   after fertilising).
+2. **Pest photo log.** Let users attach a photo to a pest report.
+   Photos need **Cloud Storage for Firebase**, which now requires the paid
+   Blaze plan. A free alternative for class: save only a short description,
+   or a small, compressed picture inside the Firestore document (under 1 MB).
+3. **Harvest and cost tracker.** Record seed, fertiliser, labour and harvest
+   per plot in `users/<id>/plots/...`, then show profit per season.
+   The existing rules already protect this folder.
+4. **Soil sensor readings from an ESP32.** An ESP32 board with a soil
+   moisture sensor sends a reading every 10 minutes to Firestore (through its
+   REST API or an Arduino Firebase library). The app shows the latest value and
+   a simple "water now?" rule. Give the device its own account and its own
+   folder in the rules.
+5. **Ask-AI advice in Indonesian.** Add a box where a farmer types a question
+   ("Perlu semprot hari ini?"). Send the question plus today's weather to an
+   AI model API and show the answer in Bahasa Indonesia. **Never put the AI
+   API key in the app**: anyone can read it from the app files. Call the AI
+   from a small server you control (for example a free-tier serverless
+   function on another platform) that keeps the key secret. Calling outside
+   services from Cloud Functions needs the Blaze plan.
+6. **Automatic pest push to the region.** When a new pest report arrives,
+   send a push notification to everyone in that region, even if their app is
+   closed. This needs Cloud Functions (Blaze plan) reacting to new
+   `pest_reports` documents.
 
 Run the tests with `flutter test`.
 

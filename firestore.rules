@@ -1,14 +1,42 @@
 // Firestore security rules for the Farm Weather class demo.
 // Paste this into Firebase console > Firestore Database > Rules > Publish.
-//
-// Every signed-in user gets a private folder: users/<their user id>/...
-// They can read and write only inside their own folder, so the whole class
-// can share one Firebase project safely.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // PRIVATE: every signed-in user gets their own folder,
+    // users/<their user id>/... (field notes). Nobody else can read it.
     match /users/{userId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // SHARED: pest reports that every signed-in user can see.
+    match /pest_reports/{reportId} {
+      allow read: if request.auth != null;
+
+      // You can only add a report in your own name, in the expected shape.
+      allow create: if request.auth != null
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.keys().hasOnly(
+             ['authorId', 'authorName', 'pest', 'crop', 'note', 'region', 'createdAt'])
+        && request.resource.data.pest is string
+        && request.resource.data.pest.size() <= 60
+        && request.resource.data.crop is string
+        && request.resource.data.crop.size() <= 40
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 200
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() <= 30
+        && request.resource.data.region is string
+        && request.resource.data.createdAt == request.time;
+
+      // Only the author can change or delete their report,
+      // and a report cannot be handed over to someone else.
+      allow update: if request.auth != null
+        && resource.data.authorId == request.auth.uid
+        && request.resource.data.authorId == resource.data.authorId;
+      allow delete: if request.auth != null
+        && resource.data.authorId == request.auth.uid;
     }
   }
 }
