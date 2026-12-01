@@ -10,6 +10,9 @@ A small Flutter app for the workshop **"AI, APIs & Flutter for Agriculture"**.
 4. **Farm alerts**: push notifications sent from the Firebase console,
    such as "Heavy rain expected tomorrow in Karawang".
 
+🎬 **[Videos to explore](VIDEOS.md)**: short videos on AI in farming, APIs,
+Flutter and Firebase, picked to go with the lecture.
+
 The weather needs **no account and no API key**. Firebase is optional: without
 it the app still runs and shows the weather and advice.
 
