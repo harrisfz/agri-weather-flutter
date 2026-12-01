@@ -1,0 +1,28 @@
+name: farm_weather
+description: "A beginner Flutter app that reads a weather API, turns it into simple farming advice, and saves field notes per user with Firebase."
+publish_to: "none"
+version: 1.1.0+2
+
+environment:
+  # The Firebase packages need Flutter 3.44 or newer (Dart 3.12).
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The "http" package lets our app talk to an API over the internet.
+  http: ^1.2.0
+  # Firebase: "firebase_core" connects the app to our Firebase project,
+  # "firebase_auth" handles sign-in, and "cloud_firestore" is the online
+  # database where each user's field notes are saved.
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

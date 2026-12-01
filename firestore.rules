@@ -1,0 +1,14 @@
+// Firestore security rules for the Farm Weather class demo.
+// Paste this into Firebase console > Firestore Database > Rules > Publish.
+//
+// Every signed-in user gets a private folder: users/<their user id>/...
+// They can read and write only inside their own folder, so the whole class
+// can share one Firebase project safely.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
