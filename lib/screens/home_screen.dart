@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import '../logic/farm_advice.dart';
 import '../models/farm_location.dart';
 import '../models/weather.dart';
+import '../services/analytics_service.dart';
 import '../services/auth_service.dart';
 import '../services/weather_service.dart';
 import 'field_notes_section.dart';
@@ -47,6 +48,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Called when the user picks another location or taps refresh.
   void _reload([FarmLocation? newLocation]) {
+    // Count which regions people look at (only when Firebase is on).
+    if (newLocation != null && widget.user != null) {
+      AnalyticsService.locationChosen(newLocation.name);
+    }
     // setState tells Flutter: "something changed, redraw the screen".
     setState(() {
       _location = newLocation ?? _location;
