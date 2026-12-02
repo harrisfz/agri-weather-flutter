@@ -393,7 +393,7 @@ error mean and how do I fix it? I am a beginner."*
 | `api-key-not-valid` | `apiKey` was copied wrongly. Copy it again from the console, every character. |
 | `operation-not-allowed` when creating an account | Email/Password is not turned on (step 4.2). |
 | `email-already-in-use` | That email already has an account. Click **I already have an account** and sign in. |
-| `invalid-credential` / `wrong-password` | Wrong email or password. |
+| `invalid-credential` / `wrong-password` (the app says *"Wrong email or password"*) | Wrong email or password, **or the account does not exist yet**. For a new email, click **New here? Create an account** first. |
 | `weak-password` | Use at least 6 characters. |
 | `permission-denied` / `Missing or insufficient permissions` | The security rules were not published, or are the old ones. Redo step 4.4 with the current `firestore.rules`. |
 | `The database (default) does not exist` / `NOT_FOUND` | Firestore was not created, or was created with a Database ID other than `(default)`. Redo step 4.3. |

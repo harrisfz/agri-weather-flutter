@@ -402,7 +402,7 @@ ini. Masih buntu? Salin pesan error ke asisten AI dan tanya
 | `api-key-not-valid` | `apiKey` salah salin. Salin ulang dari console, termasuk semua karakternya. |
 | `operation-not-allowed` saat membuat akun | Email/Password belum diaktifkan (langkah 4.2). |
 | `email-already-in-use` | Email itu sudah terdaftar. Klik **I already have an account** dan login. |
-| `invalid-credential` / `wrong-password` | Email atau password salah. |
+| `invalid-credential` / `wrong-password` (aplikasi menulis *"Email atau kata sandi salah"*) | Email atau kata sandi salah, **atau akunnya belum dibuat**. Untuk email baru, tekan **New here? Create an account** dulu. |
 | `weak-password` | Password minimal 6 karakter. |
 | `permission-denied` / `Missing or insufficient permissions` | Security rules belum di-*Publish* atau masih aturan lama. Ulangi langkah 4.4 dengan isi `firestore.rules` terbaru. |
 | `The database (default) does not exist` / `NOT_FOUND` | Firestore belum dibuat, atau dibuat dengan Database ID selain `(default)`. Ulangi langkah 4.3. |

@@ -9,6 +9,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../logic/auth_messages.dart';
 import '../services/auth_service.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -51,8 +52,12 @@ class _SignInScreenState extends State<SignInScreen> {
       // Nothing else to do: main.dart notices the sign-in and shows
       // the home screen by itself.
     } on FirebaseAuthException catch (error) {
-      // Firebase explains what went wrong, e.g. "weak-password".
-      setState(() => _error = error.message ?? error.code);
+      // Firebase gives a short code, e.g. "weak-password". We turn it into
+      // a clear sentence and keep the code at the end to help the lecturer.
+      setState(() => _error =
+          '${friendlyAuthMessage(error.code)}\n(code: ${error.code})');
+    } catch (error) {
+      setState(() => _error = '${friendlyAuthMessage('unknown')}\n($error)');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
