@@ -13,6 +13,8 @@ A step-by-step guide for beginners. No coding experience needed.
 | 4 | Set up Firebase for free (Spark plan) | 15 min |
 | 5 | Try field notes, pest reports and alerts | 10 min |
 | 6 | [If something goes wrong](#6-if-something-goes-wrong) | — |
+| 7 | [Run it on Android and iPhone](#7-run-it-on-android-and-iphone) | optional |
+| 8 | [What next](#8-what-next) | — |
 
 > **Tip:** Step 1 downloads about 2–3 GB. Do it at home or on stable Wi-Fi
 > before class. If campus Wi-Fi is slow or blocks downloads, try a phone
@@ -407,6 +409,132 @@ error mean and how do I fix it? I am a beginner."*
 | `Could not turn on alerts: ... Add your Web Push key` | Do step 4.7 point 3: paste the Web Push key into `webPushKey` in `lib/services/push_service.dart`, then **q** and run again. |
 | `Could not turn on alerts` with another token error | Check that `webPushKey` is the key from **this** project, with no spaces, and that `web/firebase-messaging-sw.js` uses the same project. Restart. |
 | A campaign to everyone does not arrive | Campaigns can take a few minutes. For a quick test use **Send test message** with your token. |
+
+---
+
+## 7. Run it on Android and iPhone
+
+Chrome is enough for class. To try the app on a phone, this is what you
+need. The app's code is the same; nothing has to change.
+
+### 7a. Android (Windows or Mac)
+
+**What you need:**
+
+- **Android Studio** from <https://developer.android.com/studio>.
+  Keep *Android SDK* and *Android Virtual Device* ticked when installing.
+  It needs about 10 GB of disk space.
+- Once Android Studio is installed, run once in a terminal:
+  `flutter doctor --android-licenses` and answer `y` to everything.
+  **Android toolchain** in `flutter doctor` should now be ✓.
+- One of:
+  - **Your own Android phone** (lightest for the laptop):
+    **Settings → About phone →** tap **Build number** 7 times until it says
+    "You are now a developer". Then open **Developer options** and turn on
+    **USB debugging**. Connect the phone with a USB data cable and tap
+    **Allow** on the phone. On Xiaomi/Redmi/POCO phones, also turn on
+    **Install via USB**.
+  - **An emulator**: Android Studio → **Device Manager → Create device**.
+    Needs at least 8 GB of RAM. If the laptop struggles, use a phone.
+
+**Run it:**
+
+```
+flutter devices
+flutter run
+```
+
+`flutter devices` should list your phone or emulator. If there is more than
+one device, pick its number when `flutter run` asks.
+
+**Firebase on Android:** the **android** block in `firebase_options.dart`
+must be filled in. The easiest way is the FlutterFire CLI (needs Node.js from
+<https://nodejs.org>):
+
+```
+npm install -g firebase-tools
+firebase login
+dart pub global activate flutterfire_cli
+flutterfire configure
+```
+
+Pick your project and tick **web** and **android**. It rewrites
+`lib/firebase_options.dart` (web and android together) and creates
+`android/app/google-services.json`. Both are in `.gitignore`.
+If `flutterfire` is not recognised, add the Pub folder to your PATH:
+Windows `%LOCALAPPDATA%\Pub\Cache\bin`, Mac `$HOME/.pub-cache/bin`.
+On Windows, if PowerShell refuses to run `firebase` ("running scripts is
+disabled"), use **Command Prompt** or run
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+Alerts on Android 13 and newer: the app asks for permission when you press
+**Turn on farm alerts**. No `firebase-messaging-sw.js` is needed (that is for
+Chrome only).
+
+**Share it with friends (APK file):**
+
+```
+flutter build apk
+```
+
+The file is `build/app/outputs/flutter-apk/app-release.apk`. Send it; your
+friend installs it (the phone asks to allow *Install unknown apps*). This APK
+is signed with a debug key: fine for trying, not for Google Play.
+
+### 7b. iPhone (Mac only)
+
+**What you need:**
+
+- A Mac with **Xcode** from the App Store (about 15 GB). Open Xcode once to
+  finish installing, and add the **iOS Simulator** if it offers.
+- **CocoaPods**: `brew install cocoapods` (needs Homebrew from <https://brew.sh>).
+- **Simulator** (free): `open -a Simulator`, then `flutter run`.
+- **A real iPhone** (also free): connect it, open `ios/Runner.xcworkspace`
+  in Xcode → **Runner → Signing & Capabilities** → **Team**: add your Apple
+  ID (Personal Team). On the iPhone turn on **Settings → Privacy & Security →
+  Developer Mode**. Then `flutter run`. With a free Apple ID the app stops
+  working after 7 days; run `flutter run` again to renew it.
+
+**Firebase on iPhone:** run `flutterfire configure` again and also tick
+**ios**. Without it, the app still runs on iPhone in weather-only mode.
+If `pod install` complains about the *deployment target*, open `ios/Podfile`,
+change the `platform :ios` line to `platform :ios, '15.0'`, and run again.
+
+**What costs money on iPhone:** push notifications on iPhone need an APNs key
+from the **Apple Developer Program** (USD 99 a year), which you also need for
+TestFlight and the App Store. Sign-in, Firestore and pest reports stay free.
+
+---
+
+## 8. What next
+
+Once the app runs in Chrome, this is the suggested path:
+
+1. **Run it in Chrome** in class (steps 1–5).
+2. **Run it on your own Android phone** (step 7a).
+3. **Change the code for your own fields:** add your town or farming area in
+   `lib/models/farm_location.dart`, and tune the advice rules in
+   `lib/logic/farm_advice.dart` for a crop you know (pepper, rice, chili,
+   oil palm...).
+4. **Build one exercise** from the [README](README.md#workshop-exercises) or
+   its *Latihan lanjutan* section, such as a planting calendar or an ESP32
+   soil sensor reader.
+5. **Share your app:** send the APK (step 7a), or put the web version online
+   for free with **Firebase Hosting**:
+
+   ```
+   flutter build web
+   firebase init hosting
+   firebase deploy
+   ```
+
+   During `firebase init hosting`: pick your project, set the *public
+   directory* to `build/web`, answer **Yes** to *single-page app*, **No** to GitHub, and **No**
+   if asked to overwrite `build/web/index.html`. You get a link, `https://<your-project>.web.app`, that anyone
+   can open.
+
+Keep learning: <https://docs.flutter.dev/get-started/codelab> (the first
+Flutter codelab) and <https://firebase.google.com/codelabs>.
 
 ---
 

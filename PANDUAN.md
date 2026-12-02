@@ -13,6 +13,8 @@ Panduan langkah demi langkah untuk pemula. Tidak perlu pengalaman coding.
 | 4 | Siapkan Firebase gratis (paket Spark) | 15 menit |
 | 5 | Coba catatan lapangan, laporan hama dan notifikasi | 10 menit |
 | 6 | [Kalau ada error](#6-kalau-ada-error) | — |
+| 7 | [Jalankan di Android dan iPhone](#7-jalankan-di-android-dan-iphone) | opsional |
+| 8 | [Langkah selanjutnya](#8-langkah-selanjutnya) | — |
 
 > **Tips:** Langkah 1 butuh internet yang cukup (sekitar 2–3 GB unduhan).
 > Kerjakan di rumah atau di Wi-Fi yang stabil sebelum kelas. Kalau Wi-Fi
@@ -416,6 +418,135 @@ ini. Masih buntu? Salin pesan error ke asisten AI dan tanya
 | `Could not turn on alerts: ... Add your Web Push key` | Lakukan langkah 4.7 poin 3: tempel kunci Web Push ke `webPushKey` di `lib/services/push_service.dart`, lalu **q** dan jalankan lagi. |
 | `Could not turn on alerts` dengan error token lain | Pastikan `webPushKey` adalah kunci dari project **ini**, tanpa spasi, dan `web/firebase-messaging-sw.js` memakai project yang sama. Restart. |
 | Kampanye "ke semua" tidak sampai | Kampanye bisa butuh beberapa menit. Untuk tes cepat pakai **Send test message** dengan token. |
+
+---
+
+## 7. Jalankan di Android dan iPhone
+
+Chrome cukup untuk kelas. Kalau mau mencoba aplikasinya di HP, ini yang
+dibutuhkan. Kode aplikasinya sama, tidak perlu diubah.
+
+### 7a. Android (Windows atau Mac)
+
+**Yang dibutuhkan:**
+
+- **Android Studio** dari <https://developer.android.com/studio>.
+  Saat install, biarkan *Android SDK* dan *Android Virtual Device* tercentang.
+  Butuh sekitar 10 GB ruang disk.
+- Setelah Android Studio terpasang, jalankan sekali di terminal:
+  `flutter doctor --android-licenses` lalu jawab `y` untuk semua.
+  Sekarang **Android toolchain** di `flutter doctor` harus ✓.
+- Salah satu dari:
+  - **HP Android sendiri** (paling ringan untuk laptop):
+    **Settings → About phone →** ketuk **Build number** 7 kali sampai muncul
+    "You are now a developer". Lalu buka **Developer options** dan nyalakan
+    **USB debugging**. Sambungkan HP dengan kabel USB data, lalu pilih
+    **Allow** di HP. Di HP Xiaomi/Redmi/POCO, nyalakan juga
+    **Install via USB**.
+  - **Emulator**: Android Studio → **Device Manager → Create device**.
+    Butuh RAM minimal 8 GB. Kalau laptop berat, pakai HP saja.
+
+**Jalankan:**
+
+```
+flutter devices
+flutter run
+```
+
+`flutter devices` harus menampilkan HP atau emulator kamu. Kalau ada lebih
+dari satu perangkat, pilih nomornya saat `flutter run` bertanya.
+
+**Firebase di Android:** blok **android** di `firebase_options.dart` perlu
+diisi. Cara paling mudah, pakai FlutterFire CLI (butuh Node.js dari
+<https://nodejs.org>):
+
+```
+npm install -g firebase-tools
+firebase login
+dart pub global activate flutterfire_cli
+flutterfire configure
+```
+
+Pilih project kamu, centang **web** dan **android**. Perintah ini menulis
+ulang `lib/firebase_options.dart` (web dan android sekaligus) dan membuat
+`android/app/google-services.json`. Keduanya ada di `.gitignore`.
+Kalau `flutterfire` tidak dikenali, tambahkan folder Pub ke PATH:
+Windows `%LOCALAPPDATA%\Pub\Cache\bin`, Mac `$HOME/.pub-cache/bin`.
+Di Windows, kalau PowerShell menolak menjalankan `firebase`
+("running scripts is disabled"), pakai **Command Prompt** atau jalankan
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+Notifikasi di Android 13 ke atas: aplikasi meminta izin saat kamu menekan
+**Turn on farm alerts**. Tidak perlu `firebase-messaging-sw.js`
+(itu khusus Chrome).
+
+**Bagikan ke teman (file APK):**
+
+```
+flutter build apk
+```
+
+Hasilnya `build/app/outputs/flutter-apk/app-release.apk`. Kirim file itu,
+lalu teman menginstalnya (HP akan meminta izin *Install unknown apps*).
+APK ini ditandatangani dengan kunci debug: cukup untuk mencoba, belum untuk
+Google Play.
+
+### 7b. iPhone (hanya di Mac)
+
+**Yang dibutuhkan:**
+
+- Mac dengan **Xcode** dari App Store (sekitar 15 GB), lalu buka Xcode sekali
+  untuk menyelesaikan instalasi dan pasang **iOS Simulator** jika ditawarkan.
+- **CocoaPods**: `brew install cocoapods` (butuh Homebrew dari <https://brew.sh>).
+- **Simulator** (gratis): `open -a Simulator`, lalu `flutter run`.
+- **iPhone asli** (juga gratis): sambungkan iPhone, buka
+  `ios/Runner.xcworkspace` di Xcode → **Runner → Signing & Capabilities**
+  → **Team**: tambahkan Apple ID kamu (Personal Team). Di iPhone nyalakan
+  **Settings → Privacy & Security → Developer Mode**. Lalu `flutter run`.
+  Dengan Apple ID gratis, aplikasi berhenti jalan setelah 7 hari; jalankan
+  `flutter run` lagi untuk memperbaruinya.
+
+**Firebase di iPhone:** jalankan `flutterfire configure` lagi dan centang
+juga **ios**. Tanpa itu, aplikasi di iPhone tetap jalan dalam mode cuaca saja.
+Kalau `pod install` mengeluh soal *deployment target*, buka `ios/Podfile`,
+ubah baris `platform :ios` menjadi `platform :ios, '15.0'`, lalu jalankan
+lagi.
+
+**Yang berbayar di iPhone:** notifikasi push di iPhone butuh kunci APNs dari
+**Apple Developer Program** (USD 99 per tahun), yang juga dibutuhkan untuk
+TestFlight dan App Store. Login, Firestore dan laporan hama tetap gratis.
+
+---
+
+## 8. Langkah selanjutnya
+
+Setelah aplikasi jalan di Chrome, ini jalur belajar yang disarankan:
+
+1. **Jalankan di Chrome** di kelas (langkah 1–5).
+2. **Jalankan di HP Android kamu sendiri** (langkah 7a).
+3. **Ubah kodenya untuk lahanmu:** tambahkan kota atau sentra pertanian di
+   `lib/models/farm_location.dart`, dan sesuaikan aturan saran di
+   `lib/logic/farm_advice.dart` untuk tanaman yang kamu kenal (lada, padi,
+   cabai, sawit...).
+4. **Kerjakan satu latihan** dari [README](README.md#workshop-exercises)
+   atau dari bagian *Latihan lanjutan*, misalnya kalender tanam atau
+   pembaca sensor tanah ESP32.
+5. **Bagikan aplikasimu:** kirim file APK (langkah 7a), atau taruh versi
+   web secara online gratis dengan **Firebase Hosting**:
+
+   ```
+   flutter build web
+   firebase init hosting
+   firebase deploy
+   ```
+
+   Saat `firebase init hosting`: pilih project kamu, isi *public directory*
+   dengan `build/web`, jawab **Yes** untuk *single-page app*, **No** untuk GitHub,
+   dan **No** kalau ditanya menimpa `build/web/index.html`. Hasilnya link `https://<project-kamu>.web.app` yang bisa
+   dibuka siapa saja.
+
+Belajar lebih lanjut: <https://docs.flutter.dev/get-started/codelab>
+(codelab Flutter pertama) dan <https://firebase.google.com/codelabs>.
 
 ---
 
