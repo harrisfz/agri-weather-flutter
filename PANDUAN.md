@@ -305,7 +305,11 @@ Hanya perlu kalau mau mencoba **Farm alerts** (notifikasi push).
 2. Buka `web/firebase-messaging-sw.js`, ganti keempat nilai `YOUR_...`
    dengan nilai **yang sama** seperti di `firebase_options.dart`
    (`apiKey`, `appId`, `messagingSenderId`, `projectId`). Simpan.
-3. Hentikan aplikasi (**q**) dan jalankan lagi `flutter run -d chrome`.
+3. Di console: **Project settings → Cloud Messaging → Web Push
+   certificates → Generate key pair**. Salin kunci panjangnya dan tempel di
+   antara tanda kutip `webPushKey` di `lib/services/push_service.dart`
+   (kunci ini publik, aman di kode). Simpan.
+4. Hentikan aplikasi (**q**) dan jalankan lagi `flutter run -d chrome`.
    (File di folder `web` tidak ikut *hot reload*.)
 
 ---
@@ -409,7 +413,8 @@ ini. Masih buntu? Salin pesan error ke asisten AI dan tanya
 | `Notifications are blocked…` | Klik ikon gembok/pengaturan di kiri alamat Chrome → **Notifications → Allow**, lalu muat ulang. |
 | Izin sudah *Allow* tapi notifikasi tidak muncul di layar komputer | **Mac:** System Settings → Notifications → Google Chrome → izinkan. **Windows:** Settings → System → Notifications → nyalakan untuk Chrome, dan matikan *Do not disturb / Focus*. |
 | `Could not turn on alerts` dengan `failed-service-worker-registration` | `web/firebase-messaging-sw.js` belum dibuat atau belum diisi. Ulangi langkah 4.7, lalu **q** dan jalankan lagi. |
-| `Could not turn on alerts` dengan error token lain | Di console: **Project settings → Cloud Messaging → Web Push certificates → Generate key pair**. Salin kuncinya ke `webPushKey` di `lib/services/push_service.dart` (kunci ini publik, aman di kode). Restart. |
+| `Could not turn on alerts: ... Add your Web Push key` | Lakukan langkah 4.7 poin 3: tempel kunci Web Push ke `webPushKey` di `lib/services/push_service.dart`, lalu **q** dan jalankan lagi. |
+| `Could not turn on alerts` dengan error token lain | Pastikan `webPushKey` adalah kunci dari project **ini**, tanpa spasi, dan `web/firebase-messaging-sw.js` memakai project yang sama. Restart. |
 | Kampanye "ke semua" tidak sampai | Kampanye bisa butuh beberapa menit. Untuk tes cepat pakai **Send test message** dengan token. |
 
 ---

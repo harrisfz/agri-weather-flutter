@@ -116,6 +116,11 @@ cp web/firebase-messaging-sw.example.js web/firebase-messaging-sw.js
 (Windows: `copy web\firebase-messaging-sw.example.js web\firebase-messaging-sw.js`.
 Run `flutter create .` before this, so the `web` folder exists.)
 
+Then, in the Firebase console, open **Project settings → Cloud Messaging →
+Web Push certificates → Generate key pair**, and paste the key into
+`webPushKey` in `lib/services/push_service.dart`. It is a public key, so it is
+safe in the code. Stop the app (**q**) and run it again.
+
 Then run the app: you see a sign-in screen. Create an account (any email works
 for practice), write a field note, and watch it appear under
 **Firestore → Data → users → (your id) → field_notes** in the console.

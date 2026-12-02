@@ -298,7 +298,11 @@ Only needed for **Farm alerts** (push notifications).
 2. Open `web/firebase-messaging-sw.js` and replace the four `YOUR_...` values
    with the **same** values as in `firebase_options.dart` (`apiKey`, `appId`,
    `messagingSenderId`, `projectId`). Save.
-3. Stop the app (**q**) and run `flutter run -d chrome` again.
+3. In the console: **Project settings → Cloud Messaging → Web Push
+   certificates → Generate key pair**. Copy the long key and paste it
+   between the quotes of `webPushKey` in `lib/services/push_service.dart`
+   (it is a public key, safe in code). Save.
+4. Stop the app (**q**) and run `flutter run -d chrome` again.
    (Files in the `web` folder are not hot reloaded.)
 
 ---
@@ -400,7 +404,8 @@ error mean and how do I fix it? I am a beginner."*
 | `Notifications are blocked…` | Click the lock/settings icon left of Chrome's address bar → **Notifications → Allow**, then reload. |
 | Allowed, but no notification on the desktop | **Mac:** System Settings → Notifications → Google Chrome → allow. **Windows:** Settings → System → Notifications → turn on for Chrome, and turn off *Do not disturb / Focus*. |
 | `Could not turn on alerts` with `failed-service-worker-registration` | `web/firebase-messaging-sw.js` is missing or not filled in. Redo step 4.7, then **q** and run again. |
-| `Could not turn on alerts` with another token error | In the console: **Project settings → Cloud Messaging → Web Push certificates → Generate key pair**. Copy the key into `webPushKey` in `lib/services/push_service.dart` (it is a public key, safe in code). Restart. |
+| `Could not turn on alerts: ... Add your Web Push key` | Do step 4.7 point 3: paste the Web Push key into `webPushKey` in `lib/services/push_service.dart`, then **q** and run again. |
+| `Could not turn on alerts` with another token error | Check that `webPushKey` is the key from **this** project, with no spaces, and that `web/firebase-messaging-sw.js` uses the same project. Restart. |
 | A campaign to everyone does not arrive | Campaigns can take a few minutes. For a quick test use **Send test message** with your token. |
 
 ---

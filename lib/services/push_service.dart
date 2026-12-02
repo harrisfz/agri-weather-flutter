@@ -13,12 +13,13 @@
 // ---------------------------------------------------------------------------
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-/// Optional, Chrome only. Leave it empty to use Firebase's default key.
-/// If getting a token fails in Chrome, generate a "Web Push certificate" in
-/// Firebase console > Project settings > Cloud Messaging and paste the key
-/// here. It is a PUBLIC key, so it is fine to keep it in the code.
+/// Needed for alerts in Chrome. In the Firebase console open
+/// Project settings > Cloud Messaging > Web Push certificates >
+/// Generate key pair, and paste the long key between the quotes.
+/// It is a PUBLIC key, so it is fine to keep it in the code.
 const webPushKey = '';
 
 class PushService {
@@ -27,13 +28,20 @@ class PushService {
   /// Steps 1 and 2: asks for permission, then returns this device's token.
   /// Returns null if the user said no.
   Future<String?> turnOnAlerts() async {
+    if (kIsWeb && webPushKey.isEmpty) {
+      throw StateError('Add your Web Push key to webPushKey in '
+          'lib/services/push_service.dart (see the README).');
+    }
+
     final settings = await _messaging.requestPermission();
     if (settings.authorizationStatus == AuthorizationStatus.denied) {
       return null;
     }
-    return _messaging.getToken(
-      vapidKey: webPushKey.isEmpty ? null : webPushKey,
-    );
+    // getToken is marked "deprecated" in the newest firebase_messaging, but
+    // it still works, and its token is what the console's "Send test
+    // message" asks for. So we keep it for this lesson.
+    // ignore: deprecated_member_use
+    return _messaging.getToken(vapidKey: kIsWeb ? webPushKey : null);
   }
 
   /// Step 3: when the app is OPEN, the phone or browser does not show the
