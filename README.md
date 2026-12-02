@@ -13,6 +13,11 @@ A small Flutter app for the workshop **"AI, APIs & Flutter for Agriculture"**.
    sees a live list for their region, with a pop-up when a neighbour
    reports something new.
 
+📘 **New to Flutter? Start here:** step-by-step student guide in
+**[Bahasa Indonesia (PANDUAN.md)](PANDUAN.md)** or **[English (GUIDE.md)](GUIDE.md)**:
+install the tools, run the app in Chrome, set up Firebase for free, and fix
+common errors.
+
 🎬 **[Videos to explore](VIDEOS.md)**: short videos on AI in farming, APIs,
 Flutter and Firebase, picked to go with the lecture.
 
