@@ -306,6 +306,15 @@ Only needed for **Farm alerts** (push notifications).
    (it is a public key, safe in code). Save.
 4. Stop the app (**q**) and run `flutter run -d chrome` again.
    (Files in the `web` folder are not hot reloaded.)
+5. **Important:** the Chrome window that `flutter run -d chrome` opens has
+   notifications switched off. For alerts, run instead:
+
+   ```
+   flutter run -d web-server --web-port 8080
+   ```
+
+   and open <http://localhost:8080> in your **normal** Chrome. Sign-in, notes
+   and pest reports work the same there.
 
 ---
 
@@ -339,7 +348,8 @@ Only needed for **Farm alerts** (push notifications).
 
 ### 5c. Alerts (if you did 4.7)
 
-1. In the app click **Turn on farm alerts**, then **Allow** in Chrome.
+1. Open the app at <http://localhost:8080> in your normal Chrome (step 4.7
+   point 5), click **Turn on farm alerts**, then **Allow**.
 2. Click **Copy token**.
 3. In the Firebase console open **Run → Messaging → Create your first
    campaign → Firebase Notification messages**.
@@ -405,6 +415,7 @@ error mean and how do I fix it? I am a beginner."*
 |---|---|
 | `Notifications are blocked…` | Click the lock/settings icon left of Chrome's address bar → **Notifications → Allow**, then reload. |
 | Allowed, but no notification on the desktop | **Mac:** System Settings → Notifications → Google Chrome → allow. **Windows:** Settings → System → Notifications → turn on for Chrome, and turn off *Do not disturb / Focus*. |
+| `This Chrome window was opened by "flutter run -d chrome"...` or `Cannot read properties of undefined (reading 'requestPermission')` | Flutter's Chrome window has notifications switched off. Run `flutter run -d web-server --web-port 8080` and open <http://localhost:8080> in your normal Chrome. |
 | `Could not turn on alerts` with `failed-service-worker-registration` | `web/firebase-messaging-sw.js` is missing or not filled in. Redo step 4.7, then **q** and run again. |
 | `Could not turn on alerts: ... Add your Web Push key` | Do step 4.7 point 3: paste the Web Push key into `webPushKey` in `lib/services/push_service.dart`, then **q** and run again. |
 | `Could not turn on alerts` with another token error | Check that `webPushKey` is the key from **this** project, with no spaces, and that `web/firebase-messaging-sw.js` uses the same project. Restart. |

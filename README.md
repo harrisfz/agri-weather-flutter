@@ -143,6 +143,14 @@ need the paid Blaze plan, so the sample leaves it out.
 
 ### D. Send a farm alert (push notification)
 
+The Chrome window that `flutter run -d chrome` opens has notifications
+switched off (Flutter starts it with `--disable-notifications`). For alerts,
+run the app like this and open <http://localhost:8080> in your normal Chrome:
+
+```
+flutter run -d web-server --web-port 8080
+```
+
 1. In the app, press **Turn on farm alerts** and allow notifications.
    The card shows this device's **token**. Press **Copy token**.
 2. In the Firebase console, open **Run → Messaging → Create your first

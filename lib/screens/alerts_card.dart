@@ -6,6 +6,7 @@
 // needs to send a test alert to exactly this device.
 // ---------------------------------------------------------------------------
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -40,10 +41,27 @@ class _AlertsCardState extends State<AlertsCard> {
         }
       });
     } catch (error) {
-      setState(() => _problem = 'Could not turn on alerts: $error');
+      setState(() => _problem = _explain(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Turns a technical error into advice.
+  String _explain(Object error) {
+    // The Chrome window that "flutter run -d chrome" opens has notifications
+    // switched OFF (Flutter starts it with --disable-notifications), so the
+    // browser's Notification feature does not exist there at all.
+    if (kIsWeb && '$error'.contains('requestPermission')) {
+      return 'This Chrome window was opened by "flutter run -d chrome", which '
+          'switches notifications off. Stop the app (q), run\n'
+          '  flutter run -d web-server --web-port 8080\n'
+          'and open http://localhost:8080 in your normal Chrome.\n'
+          'Jendela Chrome dari "flutter run -d chrome" mematikan notifikasi. '
+          'Jalankan perintah di atas lalu buka http://localhost:8080 di Chrome '
+          'biasa.';
+    }
+    return 'Could not turn on alerts: $error';
   }
 
   Future<void> _copyToken() async {

@@ -313,6 +313,15 @@ Hanya perlu kalau mau mencoba **Farm alerts** (notifikasi push).
    (kunci ini publik, aman di kode). Simpan.
 4. Hentikan aplikasi (**q**) dan jalankan lagi `flutter run -d chrome`.
    (File di folder `web` tidak ikut *hot reload*.)
+5. **Penting:** jendela Chrome yang dibuka `flutter run -d chrome` mematikan
+   notifikasi. Untuk notifikasi, jalankan:
+
+   ```
+   flutter run -d web-server --web-port 8080
+   ```
+
+   lalu buka <http://localhost:8080> di Chrome **biasa**. Login, catatan dan
+   laporan hama tetap jalan seperti biasa.
 
 ---
 
@@ -349,7 +358,8 @@ Hanya perlu kalau mau mencoba **Farm alerts** (notifikasi push).
 
 ### 5c. Notifikasi (kalau sudah mengerjakan 4.7)
 
-1. Di aplikasi klik **Turn on farm alerts**, lalu **Allow** di Chrome.
+1. Buka aplikasi di <http://localhost:8080> di Chrome biasa (langkah 4.7
+   poin 5), klik **Turn on farm alerts**, lalu **Allow**.
 2. Klik **Copy token**.
 3. Di Firebase console buka **Run → Messaging → Create your first campaign
    → Firebase Notification messages**.
@@ -414,6 +424,7 @@ ini. Masih buntu? Salin pesan error ke asisten AI dan tanya
 |---|---|
 | `Notifications are blocked…` | Klik ikon gembok/pengaturan di kiri alamat Chrome → **Notifications → Allow**, lalu muat ulang. |
 | Izin sudah *Allow* tapi notifikasi tidak muncul di layar komputer | **Mac:** System Settings → Notifications → Google Chrome → izinkan. **Windows:** Settings → System → Notifications → nyalakan untuk Chrome, dan matikan *Do not disturb / Focus*. |
+| `This Chrome window was opened by "flutter run -d chrome"...` atau `Cannot read properties of undefined (reading 'requestPermission')` | Jendela Chrome dari Flutter mematikan notifikasi. Jalankan `flutter run -d web-server --web-port 8080` lalu buka <http://localhost:8080> di Chrome biasa. |
 | `Could not turn on alerts` dengan `failed-service-worker-registration` | `web/firebase-messaging-sw.js` belum dibuat atau belum diisi. Ulangi langkah 4.7, lalu **q** dan jalankan lagi. |
 | `Could not turn on alerts: ... Add your Web Push key` | Lakukan langkah 4.7 poin 3: tempel kunci Web Push ke `webPushKey` di `lib/services/push_service.dart`, lalu **q** dan jalankan lagi. |
 | `Could not turn on alerts` dengan error token lain | Pastikan `webPushKey` adalah kunci dari project **ini**, tanpa spasi, dan `web/firebase-messaging-sw.js` memakai project yang sama. Restart. |
